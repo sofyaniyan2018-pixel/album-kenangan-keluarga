@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Album Kenangan Keluarga</title>
+
+  <!-- Metadata pratinjau saat tautan dibagikan ke WhatsApp/media sosial.
+       Ganti URL_GAMBAR_SAMPUL_PUBLIC dengan URL gambar sampul langsung
+       setelah gambar diunggah ke hosting publik (HTTPS). -->
+  <meta name="description" content="Merangkai cerita, menyimpan kenangan, dan menjaga silaturahmi keluarga lintas generasi.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Album Kenangan Keluarga">
+  <meta property="og:description" content="Merangkai cerita, menyimpan kenangan, dan menjaga silaturahmi keluarga lintas generasi.">
+  <meta property="og:image" content="URL_GAMBAR_SAMPUL_PUBLIC">
+  <meta property="og:image:alt" content="Sampul Album Kenangan Keluarga">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Album Kenangan Keluarga">
+  <meta name="twitter:description" content="Merangkai cerita, menyimpan kenangan, dan menjaga silaturahmi keluarga lintas generasi.">
+  <meta name="twitter:image" content="URL_GAMBAR_SAMPUL_PUBLIC">
+
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f4c81, #1e6fa8);
+      color: white; padding: 2.5rem 1.5rem; text-align: center;
+    }
+    header h1 { font-size: clamp(1.6rem, 5vw, 2rem); margin-bottom: .4rem; }
+    header p { opacity: .92; max-width: 600px; margin: auto; }
+    .controls {
+      max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 1rem;
+    }
+    .filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .btn {
+      padding: .6rem 1rem; border-radius: 999px; border: 1px solid var(--border);
+      background: white; color: var(--text); cursor: pointer; font-size: .9rem;
+    }
+    .btn.active, .btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .btn-add { background: #0d9488; color: white; border-color: #0d9488; }
+    .btn-add:hover { background: #0f766e; }
+    .gallery {
+      max-width: 1100px; margin: 0 auto 3rem; padding: 0 1rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.25rem;
+    }
+    .card {
+      background: white; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,.04);
+      display: flex; flex-direction: column;
+    }
+    .media-wrapper {
+      position: relative; width: 100%; aspect-ratio: 16 / 10;
+      background: #0f172a; cursor: pointer; overflow: hidden;
+    }
+    .media-wrapper img, .media-wrapper video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .badge {
+      position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,.78);
+      color: white; font-size: .75rem; padding: .25rem .65rem; border-radius: 6px;
+    }
+    .card-body { padding: 1.1rem; }
+    .card-date { font-size: .8rem; color: var(--primary); font-weight: 600; margin-bottom: .25rem; }
+    .card-title { font-size: 1.1rem; margin-bottom: .5rem; }
+    .card-desc { font-size: .92rem; color: var(--muted); white-space: pre-wrap; }
+    .admin-panel {
+      display: none; max-width: 700px; margin: 0 auto 2rem; padding: 1.25rem;
+      background: white; border: 1px solid var(--border); border-radius: 12px;
+    }
+    .admin-panel.open { display: block; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: .3rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: .7rem; border: 1px solid var(--border);
+      border-radius: 8px; font: inherit;
+    }
+    .note { max-width: 700px; margin: -1rem auto 2rem; padding: 0 1rem; color: var(--muted); font-size: .82rem; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 2rem; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,.92);
+      z-index: 100; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal.open { display: flex; }
+    .modal-content { background: white; max-width: 850px; width: 100%; border-radius: 14px; overflow: hidden; position: relative; }
+    .modal-media { background: black; max-height: 65vh; display: flex; justify-content: center; }
+    .modal-media img, .modal-media video { max-width: 100%; max-height: 65vh; object-fit: contain; }
+    .modal-info { padding: 1.25rem; }
+    .close-btn {
+      position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.7);
+      color: white; border: 0; width: 38px; height: 38px; border-radius: 50%;
+      font-size: 1.4rem; cursor: pointer; z-index: 2;
+    }
+    @media (max-width: 520px) {
+      header { padding: 2rem 1rem; }
+      .controls { align-items: stretch; }
+      .controls > .btn { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Album Kenangan Keluarga</h1>
+    <p>Kumpulan foto, video, dan cerita momen kebersamaan kita yang bisa dibuka kapan saja.</p>
+  </header>
+
+  <section class="controls" aria-label="Kontrol galeri">
+    <div class="filters">
+      <button class="btn active" data-filter="all">Semua</button>
+      <button class="btn" data-filter="foto">Foto</button>
+      <button class="btn" data-filter="video">Video</button>
+    </div>
+    <button class="btn btn-add" id="toggleAdmin">+ Tambah Foto / Video</button>
+  </section>
+
+  <section class="admin-panel" id="adminPanel">
+    <h3 style="margin-bottom:1rem">Tambah Momen Baru ke Album</h3>
+    <form id="memoryForm">
+      <div class="form-group">
+        <label for="inType">Jenis Media</label>
+        <select id="inType">
+          <option value="foto">Foto</option>
+          <option value="video">Video (MP4)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="inUrl">Link Foto / Video</label>
+        <input type="url" id="inUrl" placeholder="Tempel link langsung atau link berbagi Google Photos" required>
+        <small style="display:block;color:#64748b;margin-top:.35rem">Untuk video Google Photos, gunakan link Bagikan → Salin link. Video akan dibuka di Google Photos saat tombol putar ditekan.</small>
+      </div>
+      <div class="form-group">
+        <label for="inDate">Tanggal Momen</label>
+        <input type="text" id="inDate" placeholder="Contoh: Desember 2026">
+      </div>
+      <div class="form-group">
+        <label for="inTitle">Judul</label>
+        <input type="text" id="inTitle" placeholder="Contoh: Kumpul Lebaran di Rumah Nenek" required>
+      </div>
+      <div class="form-group">
+        <label for="inDesc">Keterangan / Cerita</label>
+        <textarea id="inDesc" rows="3" placeholder="Ceritakan momen di balik foto atau video ini..."></textarea>
+      </div>
+      <button class="btn btn-add" type="submit">Simpan ke Galeri</button>
+    </form>
+  </section>
+  <p class="note">Catatan: versi ini menyimpan daftar momen di browser perangkat ini. Foto/video harus memakai tautan langsung yang dapat diakses.</p>
+
+  <main class="gallery" id="gallery"></main>
+
+  <div class="modal" id="lightbox" role="dialog" aria-modal="true" aria-label="Detail kenangan">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal" aria-label="Tutup">&times;</button>
+      <div class="modal-media" id="modalMedia"></div>
+      <div class="modal-info">
+        <div class="card-date" id="modalDate"></div>
+        <h2 class="card-title" id="modalTitle"></h2>
+        <p class="card-desc" id="modalDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const starterMemories = [
+      {
+        type: 'foto',
+        url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=80',
+        date: '15 Desember 2026',
+        title: 'Makan Malam Bersama Akhir Tahun',
+        desc: 'Seluruh keluarga berkumpul lengkap setelah sekian lama. Suasana hangat penuh tawa di meja makan.'
+      },
+      {
+        type: 'video',
+        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        date: '10 November 2026',
+        title: 'Rekaman Liburan Keluarga',
+        desc: 'Video singkat perjalanan pagi hari menuju lokasi wisata.'
+      },
+      {
+        type: 'foto',
+        url: 'https://images.unsplash.com/photo-1542037104857-ffbb0b9155fb?auto=format&fit=crop&w=900&q=80',
+        date: '20 Agustus 2026',
+        title: 'Jalan-Jalan Sore di Taman',
+        desc: 'Momen santai menikmati udara sore bersama keluarga.'
+      }
+    ];
+
+    let memories = loadMemories();
+    let currentFilter = 'all';
+
+    function loadMemories() {
+      try {
+        const saved = localStorage.getItem('albumKenanganKeluarga');
+        return saved ? JSON.parse(saved) : starterMemories;
+      } catch {
+        return starterMemories;
+      }
+    }
+
+    function saveMemories() {
+      try {
+        localStorage.setItem('albumKenanganKeluarga', JSON.stringify(memories));
+      } catch {
+        alert('Penyimpanan browser penuh atau tidak tersedia. Gunakan tautan media yang lebih ringan.');
+      }
+    }
+
+    function isGooglePhotosLink(url) {
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        return host === 'photos.app.goo.gl' || host === 'photos.google.com';
+      } catch { return false; }
+    }
+
+    function makeText(tag, className, value) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      el.textContent = value || '';
+      return el;
+    }
+
+    function renderGallery() {
+      const container = document.getElementById('gallery');
+      container.replaceChildren();
+      const filtered = memories.map((item, index) => ({ item, index }))
+        .filter(({ item }) => currentFilter === 'all' || item.type === currentFilter);
+
+      if (!filtered.length) {
+        container.appendChild(makeText('p', 'empty', 'Belum ada momen dalam kategori ini.'));
+        return;
+      }
+
+      filtered.forEach(({ item, index }) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const media = document.createElement('div');
+        media.className = 'media-wrapper';
+        media.setAttribute('role', 'button');
+        media.setAttribute('tabindex', '0');
+        media.setAttribute('aria-label', 'Buka ' + item.title);
+
+        if (item.type === 'video' && isGooglePhotosLink(item.url)) {
+          media.style.cursor = 'pointer';
+          media.style.display = 'flex';
+          media.style.flexDirection = 'column';
+          media.style.alignItems = 'center';
+          media.style.justifyContent = 'center';
+          media.style.gap = '.5rem';
+          media.style.color = 'white';
+          media.innerHTML = '<span aria-hidden="true" style="font-size:3rem;line-height:1">▶</span><span style="font-weight:600">Tonton video di Google Photos</span>';
+        } else if (item.type === 'video') {
+          const video = document.createElement('video');
+          video.src = item.url;
+          video.muted = true;
+          video.preload = 'metadata';
+          media.appendChild(video);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.title;
+          img.loading = 'lazy';
+          media.appendChild(img);
+        }
+        media.appendChild(makeText('span', 'badge', item.type === 'video' ? '▶ Video' : 'Foto'));
+        const openMemory = () => {
+          if (item.type === 'video' && isGooglePhotosLink(item.url)) {
+            window.open(item.url, '_blank', 'noopener,noreferrer');
+          } else {
+            openModal(index);
+          }
+        };
+        media.addEventListener('click', openMemory);
+        media.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMemory(); }
+        });
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.appendChild(makeText('div', 'card-date', item.date));
+        body.appendChild(makeText('h2', 'card-title', item.title));
+        body.appendChild(makeText('p', 'card-desc', item.desc));
+        card.append(media, body);
+        container.appendChild(card);
+      });
+    }
+
+    function openModal(index) {
+      const item = memories[index];
+      if (!item) return;
+      const modalMedia = document.getElementById('modalMedia');
+      modalMedia.replaceChildren();
+
+      let media;
+      if (item.type === 'video' && isGooglePhotosLink(item.url)) {
+        const message = document.createElement('div');
+        message.style.cssText = 'padding:2rem;text-align:center;color:white;background:#0f172a;width:100%';
+        message.innerHTML = '<div style="font-size:2.5rem;margin-bottom:.5rem">▶</div><p>Video tersimpan di Google Photos.</p><p style="margin-top:.5rem">Tekan tombol di bawah untuk menontonnya.</p>';
+        modalMedia.appendChild(message);
+        const watch = document.createElement('a');
+        watch.href = item.url;
+        watch.target = '_blank';
+        watch.rel = 'noopener noreferrer';
+        watch.textContent = 'Tonton di Google Photos';
+        watch.style.cssText = 'display:inline-block;margin:1rem auto;padding:.7rem 1.1rem;background:#0f4c81;color:white;text-decoration:none;border-radius:8px';
+        modalMedia.appendChild(watch);
+        media = null;
+      } else if (item.type === 'video') {
+        media = document.createElement('video');
+        media.controls = true;
+        media.autoplay = true;
+        media.playsInline = true;
+      } else {
+        media = document.createElement('img');
+        media.alt = item.title;
+      }
+      if (media) {
+        media.src = item.url;
+        modalMedia.appendChild(media);
+      }
+
+      document.getElementById('modalDate').textContent = item.date || '';
+      document.getElementById('modalTitle').textContent = item.title || '';
+      document.getElementById('modalDesc').textContent = item.desc || '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.getElementById('modalMedia').replaceChildren();
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(button => {
+      button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.toggle('active', btn === button));
+        renderGallery();
+      });
+    });
+
+    document.getElementById('toggleAdmin').addEventListener('click', () => {
+      document.getElementById('adminPanel').classList.toggle('open');
+    });
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('lightbox').addEventListener('click', event => {
+      if (event.target.id === 'lightbox') closeModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('memoryForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const type = document.getElementById('inType').value;
+      const url = document.getElementById('inUrl').value.trim();
+      const date = document.getElementById('inDate').value.trim() || 'Baru saja';
+      const title = document.getElementById('inTitle').value.trim();
+      const desc = document.getElementById('inDesc').value.trim();
+
+      if (!url || !title) {
+        alert('Mohon isi tautan media dan judul terlebih dahulu.');
+        return;
+      }
+      if (type === 'video' && !isGooglePhotosLink(url) && !/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)) {
+        alert('Untuk video Google Photos, tempel link Bagikan → Salin link. Untuk video lain, gunakan URL file video langsung (misalnya MP4).');
+        return;
+      }
+      memories.unshift({ type, url, date, title, desc });
+      saveMemories();
+      currentFilter = 'all';
+      document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === 'all'));
+      renderGallery();
+      event.target.reset();
+      document.getElementById('adminPanel').classList.remove('open');
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
